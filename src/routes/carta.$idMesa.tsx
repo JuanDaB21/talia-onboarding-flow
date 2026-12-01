@@ -121,12 +121,14 @@ function CartaPage() {
       }),
   });
 
-  // Pre-pedido (polling cada 3s; lectura por REST público /prepedido/public)
+  // Pre-pedido (polling REALTIME 10s; lectura por REST público /prepedido/public).
+  // Lo que agrega este comensal se ve al instante (las mutaciones invalidan la query);
+  // el polling solo trae lo de los demás. Sin cambios, el backend responde 304 (ETag).
   const prepedidoQ = useQuery({
     queryKey: ["prepedido", idMesa],
     queryFn: () => getPrepedidoPublico(idMesa),
     enabled: !!cliente?.idSesion,
-    refetchInterval: 3000,
+    ...POLL.REALTIME,
   });
 
   // Heartbeat cada 60s — revalida (no ocupa). Si la sesión expiró (cuenta pagada/cerrada),
